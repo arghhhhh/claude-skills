@@ -1,0 +1,69 @@
+{
+  "name": "blood-browser",
+  "description": "Blood Browser (context-dot-dev/blood-browser) — 26 MB from-scratch headless browser for scraping, screenshots/PDFs and page automation via CLI and a built-in MCP server (mcporter `blood`; on Windows the MCP/server side runs in WSL).",
+  "version": "1.0.0",
+  "update_policy": "check",
+  "upstream": {
+    "blood-browser": {
+      "type": "github-release",
+      "repo": "context-dot-dev/blood-browser",
+      "pin": "0.1.11"
+    }
+  },
+  "prerequisites": [
+    {
+      "name": "curl",
+      "check": "curl --version",
+      "install_hint": "Install curl",
+      "required": true,
+      "note": "Downloads the pinned release installer"
+    },
+    {
+      "name": "node",
+      "check": "node --version",
+      "install_hint": "Install Node.js from https://nodejs.org/",
+      "required": true,
+      "note": "Writes the mcporter entry; npx runs mcporter"
+    },
+    {
+      "name": "wsl",
+      "check": "case \"$(uname -s)\" in MINGW*) command -v wsl.exe ;; esac",
+      "install_hint": "Windows: wsl --install -d Ubuntu (WSL 2)",
+      "required": false,
+      "note": "Windows only: the MCP server, serve/CDP and agent need the Linux build inside WSL"
+    }
+  ],
+  "install": {
+    "_check_note": "setup.sh --check verifies native CLI + (Windows) WSL build at the pin AND the mcporter entry, so a pin bump or a missing entry re-runs setup.",
+    "check": "bash \"$HOME/.claude/.skill-repos/claude-skills/skill-groups/blood-browser/install/setup.sh\" --check {{PIN:blood-browser}}",
+    "methods": [
+      {
+        "name": "release-installer",
+        "platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "check": "curl --version",
+        "command": "bash \"$HOME/.claude/.skill-repos/claude-skills/skill-groups/blood-browser/install/setup.sh\" {{PIN:blood-browser}}"
+      }
+    ],
+    "notes": "Windows: native page-command CLI under %LOCALAPPDATA%\\Programs\\Blood Browser (user PATH) + Linux build in the default WSL distro (BLOOD_WSL_DISTRO overrides). Linux/macOS: ~/.local/bin/blood-browser. Registers mcporter server `blood` (keep-alive)."
+  },
+  "test": {
+    "command": "bash \"$HOME/.claude/.skill-repos/claude-skills/skill-groups/blood-browser/install/setup.sh\" --check {{PIN:blood-browser}}",
+    "expect_success": true
+  },
+  "integration_test": {
+    "command": "npx mcporter list blood",
+    "expect_success": true,
+    "description": "MCP server starts (Windows: through wsl.exe)"
+  },
+  "post_install_hints": [
+    "Windows: open a new terminal for blood-browser.exe to be on PATH. MCP lives in WSL — run the installer again after changing your default WSL distro, or set BLOOD_WSL_DISTRO."
+  ],
+  "skills": [
+    "blood-browser"
+  ],
+  "agents": []
+}
