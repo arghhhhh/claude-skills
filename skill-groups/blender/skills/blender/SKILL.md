@@ -1,5 +1,5 @@
 ---
-version: 3.1.0
+version: 3.2.0
 name: blender
 description: Drive a running Blender session via the official Blender Lab MCP server (mcporter `blender`) — scene/file introspection, bpy + manual docs search, area/window screenshots, renders, headless .blend analysis, and structured Python execution. Asset import and AI generation live in the sibling `blender-assets` skill.
 ---
@@ -13,12 +13,13 @@ For **importing assets** (Poly Haven, Sketchfab, Poly Pizza) or **AI-generating 
 ## Setup
 
 - **Transport**: `npx mcporter call blender.<tool>` → `uvx --with "mcp<2" --from "git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp" blender-mcp` → official add-on socket on **localhost:9876**. The `mcp<2` pin is required (the package imports the v1 FastMCP API).
-- **Requires**: Blender **5.1+** with the **MCP** extension enabled (Preferences → Get Extensions → repo `https://lab.blender.org/` → install **MCP**). Its prefs panel has Host/Port, **Auto Start** (on by default) and Start/Stop. Nothing to click in the viewport.
+- **Requires**: Blender **5.1+** with the **MCP** extension enabled and **Preferences → System → Allow Online Access** ON. Its prefs panel has Host/Port, **Auto Start** (on by default) and Start/Stop. Nothing to click in the viewport.
 - **Port map on this machine**: 9876 official Blender · 9877 Houdini-MCP · 9878 legacy Blender (`blender-assets`).
 - **No `user_prompt` param** on any tool (unlike `blender-assets`).
 
 ## Not Installed?
 
+- **One command sets up both add-ons**: `bash ~/.claude/.skill-repos/claude-skills/skill-groups/blender/install/setup-addons.sh` (Blender **closed**) — builds the official extension from the pinned SHA, installs the pinned `MCP for Blender` add-on, copies the `mcp_port_split.py` startup script, enables both, turns Online Access on and the legacy add-on's telemetry off. Idempotent; pass the Blender path as `$1` if it isn't on PATH.
 - **Blender 5.1+**: https://www.blender.org/download/
 - **MCP extension**: repo `https://lab.blender.org/` · docs https://www.blender.org/lab/mcp-server/ · source https://projects.blender.org/lab/blender_mcp
 - **MCPorter**: `npx mcporter` (auto-fetched) · **uv**: https://docs.astral.sh/uv/
@@ -107,6 +108,9 @@ If a call hangs or is refused: Blender isn't running, or the MCP extension isn't
 Scripting/`bpy` traps live in `references/bpy-cookbook.md`.
 
 - **Hang / connection refused** → MCP extension not enabled or Auto Start off. Preferences → Add-ons → MCP → Start. `netstat -ano | findstr :9876` should show `blender.exe`.
+- **Auto Start silently does nothing** when **Allow Online Access** is off (`bpy.app.online_access` False) — the extension gates on it even though the socket is localhost-only; the error only shows in its prefs panel. Turn it on in Preferences → System.
+- **9876 is listening but every `blender.*` call times out** → the `MCP for Blender` (blender-assets) add-on grabbed 9876 first. It auto-starts inside `register()`, before any scene is readable, so it ignores its saved port and always binds 9876 — ahead of this extension's deferred auto-start. The `mcp_port_split.py` startup script (installed by `setup-addons.sh` into `scripts/startup/`) moves it to 9878 and then starts this server. ✅ Verified 2026-12-27 on Blender 5.1.2.
+- **`https://lab.blender.org/` is not a usable extension-repo URL from the CLI** (it redirects to the Lab web page). `setup-addons.sh` builds the extension from source with `blender -c extension build` + `install-file` instead.
 - **`ModuleNotFoundError: mcp.server.fastmcp`** on launch → the `--with "mcp<2"` pin is missing from the mcporter/Claude config.
 - **Package-name collision** — this server and the `blender-assets` one are both called `blender-mcp` with the same entry point. `uvx blender-mcp` is always the PyPI (ahujasid) one; the official one only installs from git.
 - **Houdini-MCP is on 9877** — never put a Blender add-on there; Blender would silently answer `houdini.*` calls.

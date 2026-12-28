@@ -1,7 +1,7 @@
 {
   "name": "blender",
   "description": "Blender 3D — scene/file introspection, bpy docs, screenshots, renders (official Blender Lab MCP) plus asset import and AI 3D generation (ahujasid MCP for Blender).",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "upstream": {
     "blender-mcp-official": {
       "type": "git",
@@ -55,13 +55,14 @@
     "post_install": [
       {
         "name": "blender-mcp-official-addon",
-        "description": "Official Blender Lab 'MCP' extension (Blender 5.1+). In Blender: Preferences > Get Extensions > add repository https://lab.blender.org/ > install 'MCP' > enable. Listens on 9876 (auto-start).",
-        "url": "https://www.blender.org/lab/mcp-server/"
+        "description": "Official Blender Lab 'MCP' extension (Blender 5.1+), port 9876. Installed by install/setup-addons.sh (run with Blender closed); needs Preferences > System > Allow Online Access.",
+        "url": "https://www.blender.org/lab/mcp-server/",
+        "command": "bash \"$HOME/.claude/.skill-repos/claude-skills/skill-groups/blender/install/setup-addons.sh\""
       },
       {
         "name": "blender-mcp-legacy-addon",
-        "description": "ahujasid 'MCP for Blender' add-on for Poly Haven / Sketchfab / Poly Pizza / Hyper3D / Hunyuan3D. Enable 'Interface: MCP for Blender', set its port to 9878 in the N-panel, click Start MCP Server.",
-        "command": "uvx blender-mcp install-addon",
+        "description": "ahujasid 'MCP for Blender' add-on (Poly Haven / Sketchfab / Poly Pizza / Hyper3D / Hunyuan3D), port 9878 via the mcp_port_split.py startup script. Installed by install/setup-addons.sh.",
+        "command": "bash \"$HOME/.claude/.skill-repos/claude-skills/skill-groups/blender/install/setup-addons.sh\"",
         "url": "https://github.com/ahujasid/blender-mcp"
       },
       {
@@ -108,5 +109,8 @@
         "BLENDER_PORT": "9878"
       }
     }
-  }
+  },
+  "post_install_hints": [
+    "Blender MCP add-ons: close Blender, then run: bash ~/.claude/.skill-repos/claude-skills/skill-groups/blender/install/setup-addons.sh [path/to/blender]"
+  ]
 }

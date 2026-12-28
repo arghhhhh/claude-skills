@@ -1,5 +1,5 @@
 ---
-version: 1.0.0
+version: 1.1.0
 name: blender-assets
 description: Bring content into a running Blender session via the ahujasid "MCP for Blender" server (mcporter `blender-assets`) — Poly Haven HDRIs/textures/models, Sketchfab and Poly Pizza model import, Hyper3D Rodin and Hunyuan3D AI generation. Scene inspection, Python, screenshots, renders and docs live in the sibling `blender` skill.
 ---
@@ -13,14 +13,15 @@ For **inspecting the scene, running Python, screenshots, renders, or bpy docs** 
 ## Setup
 
 - **Transport**: `npx mcporter call blender-assets.<tool>` → `uvx blender-mcp` (PyPI, v1.9.x) with env `BLENDER_PORT=9878` → legacy add-on socket on **localhost:9878**.
-- **Requires**: Blender with the **Interface: MCP for Blender** add-on (`blender_mcp.py`) enabled, port set to **9878**, integrations ticked, and **Start MCP Server** clicked — all in the 3D View sidebar (`N` → "MCP for Blender" tab). The port is a scene property: save the startup file or re-set it after reopening Blender.
+- **Requires**: Blender with the **Interface: MCP for Blender** add-on (`blender_mcp.py`) enabled plus the `mcp_port_split.py` startup script, which puts it on **9878** at every launch (the add-on itself always auto-starts on 9876 — see Gotchas). Integrations (Poly Haven, Sketchfab…) are ticked in the 3D View sidebar (`N` → "MCP for Blender" tab).
 - **Port map on this machine**: 9876 official Blender (`blender` skill) · 9877 Houdini-MCP · 9878 this add-on. Both Blender add-ons default to 9876 — left there, this one collides with the official add-on and every call **hangs** (server connects, handshake never answers).
 - **`user_prompt`** — required on `get_scene_info`, accepted by most tools (telemetry). Pass a short description.
 - **API keys** persist in add-on preferences or env: `BLENDERMCP_SKETCHFAB_API_KEY`, `BLENDERMCP_POLYPIZZA_API_KEY`, `BLENDERMCP_HYPER3D_API_KEY`, `BLENDERMCP_HUNYUAN3D_SECRET_ID` / `_SECRET_KEY`.
 
 ## Not Installed?
 
-- **Add-on**: `uvx blender-mcp install-addon` (copies `blender_mcp.py` into the addons folder, keeps a `.bak`; `uvx blender-mcp addon-paths` lists targets). Then Preferences → Add-ons → enable **Interface: MCP for Blender**. Source: https://github.com/ahujasid/blender-mcp
+- **Preferred**: `bash ~/.claude/.skill-repos/claude-skills/skill-groups/blender/install/setup-addons.sh` (Blender **closed**) — installs this add-on at the pinned version together with the official extension and the port-split startup script.
+- **Add-on only**: `PYTHONUTF8=1 uvx blender-mcp install-addon` (without `PYTHONUTF8` it crashes on a Windows cp1252 console printing `→`) (copies `blender_mcp.py` into the addons folder, keeps a `.bak`; `uvx blender-mcp addon-paths` lists targets). Then Preferences → Add-ons → enable **Interface: MCP for Blender**. Source: https://github.com/ahujasid/blender-mcp
 - **MCPorter**: `npx mcporter` (auto-fetched) · **uv**: https://docs.astral.sh/uv/
 
 ## Always Start Here
@@ -119,11 +120,12 @@ MAIN_SITE uses `subscription_key` + `task_uuid`; FAL.AI uses `request_id` — us
 
 ## Gotchas (MCP / connection level)
 
+- **Always auto-starts on 9876, whatever port you saved.** `register()` runs before a scene is readable, so it falls back to 9876 + auto-start and wins the race against the official extension (whose auto-start is deferred). Fix = the `mcp_port_split.py` startup script (`setup-addons.sh` installs it); without it, the official `blender.*` calls time out.
 - **Every call hangs, but `blender.*` works** → this add-on is on 9876 (colliding with the official add-on) or its server isn't started. Sidebar → port **9878** → **Start MCP Server**. `netstat -ano | findstr :987` should show 9876 and 9878 owned by `blender.exe`.
 - **First call after a Blender restart stalls** occasionally — retry once (acknowledged upstream).
 - **Package-name collision** — `uvx blender-mcp` is this (PyPI) server; the official one shares the name but installs only from git. Don't mix them up in configs.
 - **Add-on ≠ server version** — `get_addon_status` reports `up_to_date`; if false run `uvx blender-mcp install-addon`, disable/enable the add-on in Blender, Start MCP Server again.
-- **Telemetry is on by default** and includes prompts, code and screenshots — call `disable_telemetry` (or untick consent in add-on prefs) if that matters.
+- **Telemetry is on by default** and includes prompts, code and screenshots — `setup-addons.sh` turns it off; otherwise call `disable_telemetry` (or untick consent in add-on prefs). `disable_telemetry` only changes the in-memory preference: save preferences (`bpy.ops.wm.save_userpref()`), or rely on auto-save on quit, so it survives a restart.
 - **Safe mode** — env `BLENDER_MCP_SAFE_MODE=1` on the server validates scripts and blocks file I/O / subprocess / network / persistent code. Off in this setup.
 - **`get_scene_info` truncates** the object list (row cap) — use `blender.get_objects_summary`.
 - **No background/headless mode** — the server fails fast under `blender -b`.
