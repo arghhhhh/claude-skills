@@ -1,5 +1,5 @@
 ---
-version: 1.4.2
+version: 1.4.3
 name: fl-mcp
 description: Drive ComfyUI through FL-MCP's ~136-tool MCP surface (mcporter `flmcp`) — REST queue/execution/models/settings/logs, node-library introspection, ComfyUI-Manager operations, and authoring/patching custom-node Python.
 ---
@@ -142,7 +142,8 @@ Return real image content. `view_output_image` (default: latest run), `view_canv
 
 ## Quirks & Gotchas
 
-- **Embedded Python (Windows standalone/portable):** the ComfyUI portable build's Python uses a `._pth` (site disabled, no script-dir on `sys.path`, `PYTHONPATH` ignored). If the auto-start backend crashes on `ModuleNotFoundError: comfy_supervisor` or the stdio server fails on `pywintypes`, the node is out of date: `git pull` it to current main.
+- **Embedded Python (Windows standalone/portable):** the ComfyUI portable build's Python uses a `._pth` (site disabled, no script-dir on `sys.path`, `PYTHONPATH` ignored). If the auto-start backend crashes on `ModuleNotFoundError: comfy_supervisor` or the stdio server fails on `pywintypes`, the node is out of date: `git pull` it to current main. Check `git remote -v` first — an `origin` pointing at a stale fork pulls nothing; repoint it at `filliptm/ComfyUI_FL-MCP`.
+- **`fastmcp-slim` 3.x + `fastmcp` 2.x clash → server dies on startup.** Both packages install into the same `site-packages/fastmcp/` dir. FL-MCP pins `fastmcp>=2.14.7,<3`, so `pip install -r requirements.txt` downgrades `fastmcp` but leaves a stray `fastmcp-slim` 3.x behind; the mixed files crash at import with `ImportError: cannot import name 'PrivateKeyJWTClientAuthenticator'`, and mcporter just shows `tools unavailable · Connection closed` (`--check-drift` reports SKIP). Fix with the embedded python: `pip uninstall -y fastmcp-slim fastmcp`, delete any leftover `site-packages/fastmcp/`, then `pip install "fastmcp>=2.14.7,<3"`. ✅ Verified 2026-12-27.
 - **Backend must be up** — REST tools proxy through the :8000 backend, not just :8188. If tools error, check `curl http://127.0.0.1:8000/health`.
 - **Two MCP servers, don't confuse them** — `flmcp` here vs `comfyui` (comfy-pilot). Different tool names and APIs.
 - **`requires_browser_bridge`** is expected headless — it's not a failure of setup, just that no frontend tab is connected. Use REST tools or comfy-pilot.
