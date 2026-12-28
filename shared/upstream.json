@@ -2,7 +2,7 @@
   "mcporter": {
     "type": "npm",
     "package": "mcporter",
-    "pin": "0.14.2",
+    "pin": "0.20.1",
     "note": "Skills call `npx mcporter`; install.sh installs this version globally (ensure_mcporter_pin) and npx uses the global copy."
   }
 }
