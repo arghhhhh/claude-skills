@@ -49,6 +49,22 @@ assert_eq "1.0.0 < 1.0.1 → 2" "2" "$sc"
 semver_compare "1.2.4" "1.2.3" && sc=$? || sc=$?
 assert_eq "1.2.4 > 1.2.3 → 1" "1" "$sc"
 
+# ─── backup_file on a dangling link ──────────────────────────────────────────
+
+suite "backup_file skips dangling links"
+
+# Extract the real function so this tests install.sh, not a copy of it.
+tmp_dir="$(mktemp -d)"
+ln -s "$tmp_dir/missing" "$tmp_dir/dangling"
+# A child bash, because set -e is ignored inside an `if` condition.
+backup_fn="$(sed -n '/^backup_file() {/,/^}/p' "$REPO_DIR/install.sh" | tr -d '\r')"
+rc=0
+BACKUP_DIR="$tmp_dir/backups" SKILLS_DIR="$tmp_dir" AGENTS_DIR="$tmp_dir/agents" \
+  bash -c 'set -euo pipefail; info() { :; }; eval "$1"; backup_file "$2"' _ \
+  "$backup_fn" "$tmp_dir/dangling" >/dev/null 2>&1 || rc=$?
+assert_eq "dangling link does not abort under set -e" "0" "$rc"
+rm -rf "$tmp_dir"
+
 # ─── update_policy=latest idempotency ────────────────────────────────────────
 
 suite "update_policy=latest idempotency"

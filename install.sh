@@ -198,6 +198,9 @@ create_symlink() {
 
 backup_file() {
   local path="$1"
+  # A dangling link (its repo file moved or was removed) has nothing to copy,
+  # and cp failing here would abort the whole run under set -e.
+  if [ -L "$path" ] && [ ! -e "$path" ]; then return 0; fi
   local timestamp
   timestamp=$(date +%Y%m%d-%H%M%S)
   local dest="$BACKUP_DIR/$timestamp"
