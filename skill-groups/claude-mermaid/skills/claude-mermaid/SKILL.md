@@ -1,5 +1,5 @@
 ---
-version: 1.1.0
+version: 1.2.0
 name: claude-mermaid
 description: Render Mermaid diagrams with a live-reload browser preview and export them to SVG/PNG/PDF. Use whenever the user wants to create, edit, preview, or save a diagram — flowcharts, node graphs, sequence/state/class/ER diagrams, mind maps, Gantt charts, or architecture and data-flow diagrams.
 ---
@@ -23,9 +23,9 @@ Renders a diagram and opens/updates a live preview in the browser.
 | `format` | no | `svg` | `svg`, `png`, or `pdf`. Only `svg` supports live reload — keep `svg` while iterating |
 | `theme` | no | `default` | `default`, `forest`, `dark`, `neutral` |
 | `background` | no | `white` | Color name or hex, e.g. `transparent`, `#1e1e1e` |
-| `width` | no | `800` | Pixels |
-| `height` | no | `600` | Pixels |
+| `size` | no | `800` | Maximum width or height in pixels. `width`/`height` are deprecated |
 | `scale` | no | `2` | Quality multiplier for raster output |
+| `mode` | no | `live` | `live` opens the browser preview. `artifact` writes a self-contained HTML page to publish with the Artifact tool (republish the same path after each update). Use `artifact` when the user asks for an artifact or shareable page |
 
 ### `mermaid_save`
 
@@ -102,7 +102,7 @@ flowchart LR
 - Quote node text that contains special characters: `A["text (with parens)"]`.
 - For diagrams meant to sit on a dark page, use `theme:"dark"` with `background:"transparent"`.
 - Export `svg` for docs/web (crisp, small), `png` for slides/chat, `pdf` for print.
-- Bump `width`/`height` for large graphs so labels do not crowd; raise `scale` for sharper PNGs.
+- Bump `size` for large graphs so labels do not crowd; raise `scale` for sharper PNGs.
 - Working files live in `~/.config/claude-mermaid/live`; logs in `~/.config/claude-mermaid/logs/`.
 
 ## Troubleshooting
@@ -117,10 +117,7 @@ flowchart LR
 - **`claude-mermaid` command not found** — install it: `npm install -g claude-mermaid`.
 - **First render is slow or fails to render** — the renderer downloads a headless Chromium (Puppeteer) on first use. Retry once; allow time/network.
 - **Preview tab shows "page not found" / connection refused** — the MCP server's in-process web server is gone (Claude Code cycled the MCP connection). Use the persistent `claude-mermaid --serve` server instead — see *Persistent preview server* above. The diagram SVG itself still exists at `~/.config/claude-mermaid/live/<id>/diagram.svg`.
-- **Windows: server crashes right after rendering / `spawn start ENOENT`** — a claude-mermaid bug (≤ v1.6.3): `getOpenCommand()` returns the bare string `start`, which is a cmd.exe builtin that `execFile`/`spawn` cannot launch. The unhandled error crashes the MCP server and `--serve`. Fix by running the bundled patch (idempotent; re-run after every `npm install -g claude-mermaid`):
-  ```bash
-  node ~/.claude/.skill-repos/claude-skills/skill-groups/claude-mermaid/patch/fix-windows-open.mjs
-  ```
+- **Windows: server crashes right after rendering / `spawn start ENOENT`** — an old claude-mermaid (≤ v1.6.3). Upgrade with `install.sh --skills claude-mermaid`.
 - **Preview tab shows a red status dot** — the web server lost connection. Re-run `mermaid_preview`; the server reselects a free port in the range 3737–3747.
 - **Syntax errors** — Mermaid is whitespace- and keyword-sensitive. Verify the first line names a valid diagram type and that node ids are alphanumeric.
 

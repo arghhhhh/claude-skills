@@ -1,13 +1,13 @@
 {
   "name": "ast-grep",
   "description": "Structural code search & rewriting using AST patterns — find code by structure, not text.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "update_policy": "check",
   "upstream": {
     "ast-grep": {
       "type": "npm",
       "package": "@ast-grep/cli",
-      "pin": "0.43.0"
+      "pin": "0.51.4"
     }
   },
   "prerequisites": [],
@@ -46,7 +46,7 @@
     ]
   },
   "test": {
-    "command": "sg --version || ast-grep --version",
+    "command": "ast-grep --version",
     "expect_success": true
   },
   "skills": [

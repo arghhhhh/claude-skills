@@ -1,12 +1,12 @@
 {
   "name": "playwright-cli",
   "description": "Browser automation via CLI — navigate, click, fill, snapshot, screenshot, test, and debug web pages.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "upstream": {
     "playwright-cli": {
       "type": "npm",
       "package": "@playwright/cli",
-      "pin": "0.1.22"
+      "pin": "0.1.27"
     }
   },
   "update_policy": "check",

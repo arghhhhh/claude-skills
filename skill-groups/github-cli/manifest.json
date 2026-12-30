@@ -1,13 +1,13 @@
 {
   "name": "github-cli",
   "description": "GitHub CLI (gh) — issues, pull requests, repos, CI checks, releases, and API access.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "update_policy": "check",
   "upstream": {
     "gh": {
       "type": "winget",
       "id": "GitHub.cli",
-      "pin": "2.92.0",
+      "pin": "2.108.0",
       "match": "minimum",
       "note": "winget installs exactly the pin; brew/apt install their current version. The check accepts the pin or newer so it never forces a downgrade."
     }

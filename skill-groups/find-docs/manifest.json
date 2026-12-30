@@ -1,12 +1,12 @@
 {
   "name": "find-docs",
   "description": "Retrieve up-to-date library/framework documentation via Context7 — API patterns, setup guides, migration docs.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "upstream": {
     "ctx7": {
       "type": "npm",
       "package": "ctx7",
-      "pin": "0.5.15",
+      "pin": "0.13.9",
       "pinned_in": [
         "skills/find-docs/SKILL.md",
         "manifest.json"
@@ -44,7 +44,7 @@
   "post_install_hints": [
     "For higher rate limits, set up Context7 authentication:",
     "  Option A: export CONTEXT7_API_KEY=your_key  (add to ~/.bashrc)",
-    "  Option B: npx ctx7@0.5.15 login  (browser-based OAuth)",
+    "  Option B: npx ctx7@0.13.9 login  (browser-based OAuth)",
     "  Get an API key at: https://context7.com/"
   ]
 }

@@ -1,5 +1,5 @@
 ---
-version: 1.2.0
+version: 1.3.0
 name: huggingface-downloader
 description: Download models, checkpoints, LoRAs, VAEs, text encoders, datasets or single files from HuggingFace with the fast, resumable `hfdownloader` — especially into ComfyUI model folders.
 ---
@@ -70,7 +70,7 @@ Strip any `?query` and `#fragment` first, then read the path after
 | `.../{owner}/{name}/resolve/{rev}/{path}` | Same as `blob` (a direct-download link). |
 | `.../{owner}/{name}/tree/{rev}/{subdir}` | A subfolder `{subdir}` of the repo. |
 | `.../datasets/{owner}/{name}/...` | A **dataset** — add `--dataset` to commands. Repo id = `{owner}/{name}`. |
-| `.../{name}` (single segment) | A canonical model (e.g. `bert-base-uncased`). Repo id = `{name}`. |
+| `.../{name}` (single segment) | A legacy canonical model (e.g. `bert-base-uncased`). `hfdownloader` rejects a repo id without an owner: open the URL, follow the redirect, and use the `{owner}/{name}` it lands on (e.g. `google-bert/bert-base-uncased`). |
 
 - **Revision** defaults to `main` if the URL has no `/blob/`, `/resolve/`, or `/tree/` segment. Pass it with `-b <rev>` only when it is not `main`.
 - The **filename** is the last segment of the file path.
