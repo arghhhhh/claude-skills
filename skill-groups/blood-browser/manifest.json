@@ -1,13 +1,13 @@
 {
   "name": "blood-browser",
   "description": "Blood Browser (context-dot-dev/blood-browser) — 26 MB from-scratch headless browser for scraping, screenshots/PDFs and page automation via CLI and a built-in MCP server (mcporter `blood`; on Windows the MCP/server side runs in WSL).",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "update_policy": "check",
   "upstream": {
     "blood-browser": {
       "type": "github-release",
       "repo": "context-dot-dev/blood-browser",
-      "pin": "0.1.11"
+      "pin": "0.1.12"
     }
   },
   "prerequisites": [
