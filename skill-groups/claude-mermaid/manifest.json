@@ -1,7 +1,7 @@
 {
   "name": "claude-mermaid",
   "description": "Mermaid diagram rendering with live-reload browser preview via the claude-mermaid MCP server — flowcharts, graphs, sequence/state/class diagrams exported to SVG/PNG/PDF.",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "update_policy": "check",
   "upstream": {
     "claude-mermaid": {
@@ -13,7 +13,7 @@
   "prerequisites": [
     {
       "name": "node",
-      "check": "node -e \"const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)\"",
+      "check": "node -e \"const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22?0:(a===22&&b>=13?0:1))\"",
       "install_hint": "Install Node.js 22.13+ from https://nodejs.org/",
       "required": true,
       "note": "Runs the claude-mermaid MCP server"

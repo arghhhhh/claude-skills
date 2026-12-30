@@ -113,4 +113,17 @@ for group_dir in "$SKILL_GROUPS_DIR"/*/; do
 
 done
 
+# json_prerequisites joins these fields with "|", so one inside a field splits it.
+suite "prerequisite fields contain no |"
+for mf in "$SKILL_GROUPS_DIR"/*/manifest.json; do
+  group="$(basename "$(dirname "$mf")")"
+  bad=$(node -e '
+    const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    for (const p of (m.prerequisites || []))
+      for (const k of ["name", "check", "install_hint", "note"])
+        if ((p[k] || "").includes("|")) console.log(p.name + "." + k);
+  ' "$mf")
+  assert_eq "$group" "" "$bad"
+done
+
 summary
